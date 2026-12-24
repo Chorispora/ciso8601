@@ -297,6 +297,11 @@ While the ISO 8601 specification allows the use of MINUS SIGN (U+2212) in the ti
 
 Consistent with `RFC 3339`_, ``ciso8601`` also allows a lower-case ``z`` to be used instead of a ``Z``.
 
+When constructing ``ciso8601.FixedOffset`` directly, offsets with nonzero
+seconds include those seconds in the time zone name, for example
+``FixedOffset(90).tzname(None)`` returns ``UTC+00:01:30``. This does not change
+the accepted input formats for the parsers.
+
 Strict RFC 3339 parsing
 -----------------------
 

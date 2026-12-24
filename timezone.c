@@ -111,16 +111,24 @@ FixedOffset_tzname(FixedOffset *self, PyObject *dt)
         return PyUnicode_FromString("UTC");
     }
     else {
-        char result_tzname[10] = {0};
+        char result_tzname[sizeof("UTC+00:00:00")] = {0};
         char sign = '+';
 
         if (offset < 0) {
             sign = '-';
             offset *= -1;
         }
-        snprintf(result_tzname, 10, "UTC%c%02u:%02u", sign,
-                 (offset / SECS_PER_HOUR) & 31,
-                 offset / SECS_PER_MIN % SECS_PER_MIN);
+        unsigned int hours = (unsigned int)offset / SECS_PER_HOUR;
+        unsigned int minutes = (unsigned int)offset / SECS_PER_MIN % SECS_PER_MIN;
+        unsigned int seconds = (unsigned int)offset % SECS_PER_MIN;
+        if (seconds == 0) {
+            snprintf(result_tzname, sizeof(result_tzname),
+                     "UTC%c%02u:%02u", sign, hours, minutes);
+        }
+        else {
+            snprintf(result_tzname, sizeof(result_tzname),
+                     "UTC%c%02u:%02u:%02u", sign, hours, minutes, seconds);
+        }
         return PyUnicode_FromString(result_tzname);
     }
 }
@@ -157,7 +165,7 @@ static PyMethodDef FixedOffset_methods[] = {
      PyDoc_STR("datetime in UTC -> datetime in local time.")},
 
     {"tzname", (PyCFunction)FixedOffset_tzname, METH_O,
-     PyDoc_STR("Returns offset as 'UTC(+|-)HH:MM'")},
+     PyDoc_STR("Returns offset as 'UTC(+|-)HH:MM[:SS]'")},
 
     {"__getinitargs__", (PyCFunction)FixedOffset_getinitargs, METH_NOARGS,
      PyDoc_STR("pickle support")},
